@@ -33,7 +33,6 @@ export default defineConfig(({ isSsrBuild }) => ({
           ? undefined
           : {
               'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-              'motion': ['framer-motion'],
               'syntax': ['react-syntax-highlighter'],
               'yaml': ['js-yaml'],
             },

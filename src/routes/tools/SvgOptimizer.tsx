@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useToolState } from "../../lib/useToolState";
+import { Download } from "lucide-react";
 import CodeEditor from "../../components/Editor";
+import { CopyButton, ShareButton } from "../../components/CopyButton";
+import { useToolState } from "../../lib/useToolState";
+import Panel from "../../components/Panel";
+import Segmented from "../../components/Segmented";
 import { Button } from "@/components/ui/button";
-import { Copy, Download, Share } from "lucide-react";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
+import ToolPage from "../../components/ToolPage";
 
 function optimizeSvgMarkup(svg: string) {
   const trimmed = svg.trim();
@@ -25,6 +29,28 @@ function optimizeSvgMarkup(svg: string) {
   return output;
 }
 
+const EXAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exported from a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24">
+  <title>Layers</title>
+  <desc>Created with an editor</desc>
+  <metadata>layer-data</metadata>
+  <path fill="#2347c5" d="M12 2 2 7l10 5 10-5-10-5z" />
+  <path fill="#8fadff" d="M2 12l10 5 10-5-2.5-1.25L12 14.5l-7.5-3.75z" />
+</svg>`;
+
+const byteSize = (text: string) => new Blob([text]).size;
+const formatBytes = (bytes: number) => (bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`);
+
+/**
+ * Previewing through <img> keeps the markup inert: scripts inside an SVG from a
+ * shared link cannot run. An <img> needs the xmlns that inline SVG may omit.
+ */
+function previewUrl(svg: string) {
+  const markup = /<svg[^>]*\sxmlns=/.test(svg) ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+}
+
 export default function SvgOptimizer() {
   const [svgInput, setSvgInput, getShareableUrl] = useToolState(
     "svg-optimizer",
@@ -32,25 +58,15 @@ export default function SvgOptimizer() {
     "data"
   );
   const [optimizedSvg, setOptimizedSvg] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"code" | "preview">("preview");
+  const [failedPreview, setFailedPreview] = useState("");
 
   // Optimize SVG whenever input changes
-  useEffect(() => {
-    try {
-      const optimized = optimizeSvgMarkup(svgInput);
-      setOptimizedSvg(optimized);
-      setError(null);
-    } catch (error: unknown) {
-      setOptimizedSvg("");
-      setError(error instanceof Error ? error.message : "Invalid SVG input");
-    }
-  }, [svgInput]);
+  useEffect(() => setOptimizedSvg(optimizeSvgMarkup(svgInput)), [svgInput]);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(optimizedSvg);
-    alert("Optimized SVG copied!");
-  };
+  const before = byteSize(svgInput);
+  const after = byteSize(optimizedSvg);
+  const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;
 
   const handleDownload = () => {
     const blob = new Blob([optimizedSvg], { type: "image/svg+xml" });
@@ -62,13 +78,8 @@ export default function SvgOptimizer() {
     URL.revokeObjectURL(url);
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(getShareableUrl());
-    alert("Link copied to clipboard!");
-  };
-
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <>
       <PageMeta canonicalPath="/workspace/svg-optimizer" />
       <Helmet>
         <title>SVG Optimizer | DevBox</title>
@@ -125,151 +136,150 @@ export default function SvgOptimizer() {
         </script>
       </Helmet>
 
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">SVG Optimizer</h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Paste your SVG markup below to remove bloat and minify it without losing visual quality.
-        </p>
-      </header>
-
-      <div className="mb-4">
-        <div className="font-semibold mb-1">SVG Code</div>
-        <CodeEditor value={svgInput} onChange={setSvgInput} language="xml" />
-      </div>
-
-      {error && <p className="text-red-600">{error}</p>}
-
-      {optimizedSvg && (
-        <div className="mt-4">
-          {/* Tabs */}
-          <div className="flex border-b mb-2">
-            <button
-              onClick={() => setActiveTab("preview")}
-              className={`px-4 py-2 text-lg font-semibold transition ${
-                activeTab === "preview"
-                  ? "text-blue-500 border-b-2 border-blue-600"
-                  : "text-gray-400"
-              }`}
-            >
-              Preview
-            </button>
-            <button
-              onClick={() => setActiveTab("code")}
-              className={`px-4 py-2 text-lg font-semibold transition ${
-                activeTab === "code"
-                  ? "text-blue-500 border-b-2 border-blue-600"
-                  : "text-gray-400"
-              }`}
-            >
-              Optimized SVG Code
-            </button>
-          </div>
-
-          {/* Tab content */}
-          {activeTab === "code" ? (
-            <div>
-              <CodeEditor
-                value={optimizedSvg}
-                onChange={setOptimizedSvg}
-                language="xml"
-              />
-              <div className="flex gap-2 mt-2">
-                <Button
-                  onClick={handleDownload}
-                  variant="secondary"
-                  size="icon"
-                  className="size-8"
-                >
-                  <Download />
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="border rounded p-4 mb-4 bg-gray-50 dark:bg-gray-900">
-              <div dangerouslySetInnerHTML={{ __html: optimizedSvg }} />
-              <div className="flex gap-2 mt-3">
-                <Button
-                  onClick={handleDownload}
-                  variant="secondary"
-                  size="icon"
-                  className="size-8"
-                >
-                  <Download />
-                </Button>
-                <Button
-                  onClick={handleCopy}
-                  variant="secondary"
-                  size="icon"
-                  className="size-8"
-                >
-                  <Copy />
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Share Button */}
-      <Button
-        onClick={handleCopyLink}
-        variant="secondary"
-        size="icon"
-        className="w-20 bg-blue-600 text-white hover:bg-blue-700 mt-4"
-      >
-        <Share />
-        Share
-      </Button>
-
-      {/* Informational Content */}
-      <section className="mt-10 space-y-6 text-gray-700 dark:text-gray-300 leading-relaxed">
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">How to Use the SVG Optimizer</h2>
-          <ol className="list-decimal ml-6 space-y-2">
-            <li>Paste your SVG markup into the input editor on the left.</li>
-            <li>Click <strong>Optimize</strong> to remove unnecessary metadata, comments, and redundant attributes.</li>
-            <li>Review the cleaned SVG code in the output panel on the right.</li>
-            <li>Click <strong>Copy</strong> to copy the optimized SVG to your clipboard.</li>
-            <li>Use <strong>Share</strong> to generate a link with your current SVG pre-filled.</li>
+      <ToolPage
+        title="SVG Optimizer"
+        description="Paste your SVG markup to remove bloat and minify it without losing visual quality."
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setSvgInput(EXAMPLE)}>
+              Try example
+            </Button>
+            <ShareButton getUrl={getShareableUrl} />
+            <Button onClick={handleDownload} disabled={!optimizedSvg}>
+              <Download /> Download SVG
+            </Button>
+          </>
+        }
+        docs={
+          <>
+            <h2>How to Use the SVG Optimizer</h2>
+          <ol>
+            <li>Paste your SVG markup into the input editor.</li>
+            <li>Metadata, comments, and extra whitespace are removed as you type.</li>
+            <li>Switch between <strong>Preview</strong> and <strong>Code</strong> to review the cleaned SVG.</li>
+            <li>Copy the optimized SVG or download it as a file.</li>
+            <li>Use <strong>Copy link</strong> to generate a link with your current SVG pre-filled.</li>
           </ol>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">What Does SVG Optimization Do?</h2>
+          <h2>What Does SVG Optimization Do?</h2>
           <p>
             SVG files exported from design tools like Figma, Illustrator, or Inkscape often contain significant
             bloat: editor metadata, unused definitions, redundant group wrappers, and verbose attribute formats.
             Optimization strips this out while preserving the visual output.
           </p>
-          <p className="mt-2">Common optimizations applied:</p>
-          <ul className="list-disc ml-6 mt-2 space-y-1">
-            <li>Removing XML declarations and editor-specific metadata (e.g., <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">{"<sodipodi:...>"}</code>).</li>
-            <li>Collapsing redundant <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">{"<g>"}</code> wrapper elements.</li>
+          <p>Common optimizations applied:</p>
+          <ul>
+            <li>Removing XML declarations and editor-specific metadata (e.g., <code>{"<sodipodi:...>"}</code>).</li>
+            <li>Collapsing redundant <code>{"<g>"}</code> wrapper elements.</li>
             <li>Stripping empty attributes and default values.</li>
             <li>Removing developer comments and whitespace.</li>
             <li>Shortening numeric precision in path coordinates.</li>
           </ul>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Why Optimize SVGs?</h2>
-          <ul className="list-disc ml-6 space-y-1">
+          <h2>Why Optimize SVGs?</h2>
+          <ul>
             <li><strong>Faster page loads</strong> — smaller file sizes mean less data for browsers to download and parse.</li>
             <li><strong>Cleaner code</strong> — optimized SVGs are easier to read and hand-edit if needed.</li>
             <li><strong>Better performance</strong> — fewer DOM nodes in inline SVGs speed up browser rendering.</li>
             <li><strong>Reduced storage</strong> — important when serving many icons or illustrations from a CDN.</li>
           </ul>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Related Tools</h2>
-          <ul className="list-disc ml-6 text-blue-600 dark:text-blue-400 space-y-1">
-            <li><Link to="/workspace/color-converter" className="hover:underline">Color Converter</Link></li>
-            <li><Link to="/workspace/base64-tool" className="hover:underline">Base64 Encoder / Decoder</Link></li>
-            <li><Link to="/workspace/json-formatter" className="hover:underline">JSON Formatter</Link></li>
+          <h2>Related Tools</h2>
+          <ul>
+            <li><Link to="/workspace/color-converter">Color Converter</Link></li>
+            <li><Link to="/workspace/base64-tool">Base64 Encoder / Decoder</Link></li>
+            <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
           </ul>
+          </>
+        }
+      >
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <CodeEditor
+            label="SVG input"
+            value={svgInput}
+            onChange={setSvgInput}
+            language="xml"
+            placeholder="Paste SVG markup here"
+            footer={before ? `Original: ${formatBytes(before)}` : "Waiting for SVG markup"}
+          />
+
+          <div className="min-w-0">
+            {activeTab === "code" ? (
+              <CodeEditor
+                label="Optimized"
+                value={optimizedSvg}
+                onChange={setOptimizedSvg}
+                language="xml"
+                placeholder="Optimized markup"
+                actions={<ViewSwitch value={activeTab} onChange={setActiveTab} />}
+                footer={<SizeSummary after={after} saved={saved} />}
+              />
+            ) : (
+              <Panel
+                title="Optimized"
+                actions={
+                  <>
+                    <ViewSwitch value={activeTab} onChange={setActiveTab} />
+                    <CopyButton value={optimizedSvg} label="optimized SVG" />
+                  </>
+                }
+                footer={<SizeSummary after={after} saved={saved} />}
+              >
+                {/* A mid-grey checkerboard in both themes, so black and white artwork both show. */}
+                <div
+                  className={`flex h-80 items-center justify-center p-6 ${
+                    optimizedSvg && failedPreview !== optimizedSvg
+                      ? "bg-[#e4e6eb] bg-[conic-gradient(#c6cad3_25%,transparent_0_50%,#c6cad3_0_75%,transparent_0)] bg-size-[20px_20px]"
+                      : ""
+                  }`}
+                >
+                  {!optimizedSvg ? (
+                    <p className="text-[0.8125rem] text-muted-foreground">Preview appears here</p>
+                  ) : failedPreview === optimizedSvg ? (
+                    <p role="status" className="text-center text-[0.8125rem] text-destructive">
+                      This markup can't be displayed. Check that it is a complete &lt;svg&gt; element.
+                    </p>
+                  ) : (
+                    <img
+                      src={previewUrl(optimizedSvg)}
+                      alt="Preview of the optimized SVG"
+                      className="max-h-full max-w-full object-contain"
+                      onError={() => setFailedPreview(optimizedSvg)}
+                    />
+                  )}
+                </div>
+              </Panel>
+            )}
+          </div>
         </div>
-      </section>
-    </div>
+      </ToolPage>
+    </>
+  );
+}
+
+function ViewSwitch({
+  value,
+  onChange,
+}: {
+  value: "code" | "preview";
+  onChange: (value: "code" | "preview") => void;
+}) {
+  return (
+    <Segmented
+      label="Output view"
+      value={value}
+      onChange={onChange}
+      options={[
+        { value: "preview", label: "Preview" },
+        { value: "code", label: "Code" },
+      ]}
+    />
+  );
+}
+
+function SizeSummary({ after, saved }: { after: number; saved: number }) {
+  if (!after) return <>Size savings appear here</>;
+  return (
+    <span className="tabular-nums">
+      Optimized: {formatBytes(after)}
+      {saved > 0 && <span className="text-success"> ({saved}% smaller)</span>}
+    </span>
   );
 }

@@ -1,50 +1,53 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RefreshCw, Play, Trash2, Share } from "lucide-react";
 import yaml from "js-yaml";
-import { Helmet } from "@/lib/helmet";
 import CodeEditor from "../../components/Editor";
-import { useToolState } from "../../lib/useToolState";
+import { ShareButton } from "../../components/CopyButton";
+import { shareUrl, useToolState } from "../../lib/useToolState";
+import Segmented from "../../components/Segmented";
+import { Button } from "@/components/ui/button";
+import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
+import ToolPage from "../../components/ToolPage";
+
+type Mode = "json-to-yaml" | "yaml-to-json";
+
+const EXAMPLES: Record<Mode, string> = {
+  "json-to-yaml": '{"service":"web","ports":["80:80","443:443"],"env":{"NODE_ENV":"production"}}',
+  "yaml-to-json": "service: web\nports:\n  - 80:80\n  - 443:443\nenv:\n  NODE_ENV: production\n",
+};
 
 export default function JsonYamlConverter() {
-  const [mode, setMode] = useToolState("jsonYaml_mode", "json-to-yaml", "mode");
-  const [input, setInput, getShareableUrl] = useToolState(
+  const [savedMode, setMode] = useToolState("jsonYaml_mode", "json-to-yaml", "mode");
+  const mode: Mode = savedMode === "yaml-to-json" ? "yaml-to-json" : "json-to-yaml";
+  const [input, setInput] = useToolState(
     "jsonYaml_input",
     "",
     "input"
   );
   const [output, setOutput] = useToolState("jsonYaml_output", "");
   const [error, setError] = useState<string>("");
+  const [from, to] = mode === "json-to-yaml" ? ["JSON", "YAML"] : ["YAML", "JSON"];
 
   const handleConvert = () => {
     setError("");
     try {
       if (mode === "json-to-yaml") {
-        const jsonObj = JSON.parse(input);
-        const yamlStr = yaml.dump(jsonObj);
-        setOutput(yamlStr);
+        setOutput(yaml.dump(JSON.parse(input)));
       } else {
-        const yamlObj = yaml.load(input);
-        const jsonStr = JSON.stringify(yamlObj, null, 2);
-        setOutput(jsonStr);
+        setOutput(JSON.stringify(yaml.load(input), null, 2));
       }
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "Invalid input format");
       setOutput("");
     }
   };
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(getShareableUrl());
-    alert("Link copied to clipboard!");
-  };
 
-  const switchMode = () => {
-    const newMode = mode === "json-to-yaml" ? "yaml-to-json" : "json-to-yaml";
-    setMode(newMode);
-    setInput("");
+  // Flipping direction carries the last result over as the new input.
+  const switchMode = (next: Mode) => {
+    if (next === mode) return;
+    setMode(next);
+    setInput(output);
     setOutput("");
     setError("");
   };
@@ -56,7 +59,7 @@ export default function JsonYamlConverter() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-6">
+    <>
       <PageMeta canonicalPath="/workspace/json-yaml-converter" />
       <Helmet>
         <title>JSON to YAML Converter (and YAML to JSON) | DevBox</title>
@@ -93,101 +96,35 @@ export default function JsonYamlConverter() {
         </script>
       </Helmet>
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          JSON ⇄ YAML Converter
-        </h1>
-        <Button onClick={switchMode} variant="outline" className="gap-2">
-          <RefreshCw className="w-4 h-4" />
-          Switch to {mode === "json-to-yaml" ? "YAML → JSON" : "JSON → YAML"}
-        </Button>
-      </div>
-
-      {/* Input/Output */}
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Input */}
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg font-medium">
-              {mode === "json-to-yaml" ? "JSON Input" : "YAML Input"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CodeEditor
-              value={input}
-              onChange={setInput}
-              language={mode === "json-to-yaml" ? "json" : "yaml"}
-            />
-            {error && (
-              <p className="text-red-500 text-sm mt-2 break-all">{error}</p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Output */}
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg font-medium">
-              {mode === "json-to-yaml" ? "YAML Output" : "JSON Output"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CodeEditor
-              value={output}
-              onChange={() => {}}
-              readOnly
-              language={mode === "json-to-yaml" ? "yaml" : "json"}
-            />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Footer Buttons */}
-      <div className="flex justify-between items-center mt-6">
-        {/* Left side buttons */}
-        <div className="flex gap-3">
-          <Button
-            size="icon"
-            onClick={handleConvert}
-            className="w-23 gap-2 bg-emerald-600 text-white hover:bg-emerald-700"
-          >
-            <Play className="w-4 h-4" /> Convert
-          </Button>
-
-          <Button
-            onClick={handleCopyLink}
-            variant="secondary"
-            size="icon"
-            className="w-20 bg-blue-600 text-white hover:bg-blue-700"
-          >
-            <Share className="h-4 w-4" />
-            Share
-          </Button>
-        </div>
-
-        {/* Right side button */}
-        <Button variant="secondary" onClick={clearAll} className="gap-2">
-          <Trash2 className="w-4 h-4" /> Reset
-        </Button>
-      </div>
-
-      {/* Informational Content */}
-      <section className="mt-10 space-y-6 text-gray-700 dark:text-gray-300 leading-relaxed">
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">How to Use the JSON ⇄ YAML Converter</h2>
-          <ol className="list-decimal ml-6 space-y-2">
-            <li>Choose direction: <strong>JSON → YAML</strong> or <strong>YAML → JSON</strong> using the Switch button.</li>
-            <li>Paste your input into the left editor panel.</li>
-            <li>Click <strong>Convert</strong> to see the output on the right.</li>
+      <ToolPage
+        title="JSON ⇄ YAML Converter"
+        description="Convert JSON to YAML or YAML to JSON, right in your browser."
+        actions={
+          <>
+            <Button variant="ghost" onClick={clearAll} disabled={!input && !output}>
+              Reset
+            </Button>
+            <Button variant="ghost" onClick={() => setInput(EXAMPLES[mode])}>
+              Try example
+            </Button>
+            <ShareButton getUrl={() => shareUrl({ input, mode })} />
+            <Button onClick={handleConvert} disabled={!input.trim()}>
+              Convert to {to}
+            </Button>
+          </>
+        }
+        docs={
+          <>
+            <h2>How to Use the JSON ⇄ YAML Converter</h2>
+          <ol>
+            <li>Choose direction: <strong>JSON → YAML</strong> or <strong>YAML → JSON</strong> with the direction switch.</li>
+            <li>Paste your input into the input panel.</li>
+            <li>Click <strong>Convert</strong> to see the output.</li>
             <li>Use <strong>Reset</strong> to clear both panels and start fresh.</li>
-            <li>Click <strong>Share</strong> to copy a link with your current input pre-filled.</li>
+            <li>Click <strong>Copy link</strong> to copy a link with your current input pre-filled.</li>
           </ol>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">JSON vs YAML — Key Differences</h2>
-          <ul className="list-disc ml-6 space-y-2">
+          <h2>JSON vs YAML — Key Differences</h2>
+          <ul>
             <li>
               <strong>JSON (JavaScript Object Notation)</strong> — uses curly braces, quotes around keys, and explicit
               commas. Universally supported by APIs, databases, and programming languages. Strict syntax.
@@ -198,27 +135,60 @@ export default function JsonYamlConverter() {
               GitHub Actions, Ansible).
             </li>
           </ul>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">When to Use Each Format</h2>
-          <ul className="list-disc ml-6 space-y-1">
+          <h2>When to Use Each Format</h2>
+          <ul>
             <li>Use <strong>JSON</strong> for REST APIs, request/response payloads, and data exchange between services.</li>
             <li>Use <strong>YAML</strong> for configuration files, CI/CD pipelines, and infrastructure-as-code tools where human readability matters.</li>
             <li>Convert <strong>JSON → YAML</strong> when migrating API responses into config files or Helm charts.</li>
             <li>Convert <strong>YAML → JSON</strong> when your API or tool requires JSON input and you only have a YAML config.</li>
           </ul>
+          <h2>Related Tools</h2>
+          <ul>
+            <li><Link to="/workspace/json-formatter">JSON Formatter & Validator</Link></li>
+            <li><Link to="/workspace/curl-converter">cURL Converter</Link></li>
+            <li><Link to="/workspace/jwt-decoder">JWT Decoder</Link></li>
+          </ul>
+          </>
+        }
+      >
+        <div className="mb-4">
+          <Segmented<Mode>
+            label="Conversion direction"
+            value={mode}
+            onChange={switchMode}
+            options={[
+              { value: "json-to-yaml", label: "JSON to YAML" },
+              { value: "yaml-to-json", label: "YAML to JSON" },
+            ]}
+          />
         </div>
 
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Related Tools</h2>
-          <ul className="list-disc ml-6 text-blue-600 dark:text-blue-400 space-y-1">
-            <li><Link to="/workspace/json-formatter" className="hover:underline">JSON Formatter & Validator</Link></li>
-            <li><Link to="/workspace/curl-converter" className="hover:underline">cURL Converter</Link></li>
-            <li><Link to="/workspace/jwt-decoder" className="hover:underline">JWT Decoder</Link></li>
-          </ul>
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <CodeEditor
+            label={`${from} input`}
+            value={input}
+            onChange={setInput}
+            language={from.toLowerCase()}
+            placeholder={`Paste ${from} here`}
+            footer={
+              error ? (
+                <p role="alert" className="font-mono whitespace-pre-wrap text-destructive [overflow-wrap:anywhere]">
+                  {error}
+                </p>
+              ) : (
+                "Errors are shown here"
+              )
+            }
+          />
+          <CodeEditor
+            label={`${to} output`}
+            value={output}
+            readOnly
+            language={to.toLowerCase()}
+            placeholder="Converted output"
+          />
         </div>
-      </section>
-    </div>
+      </ToolPage>
+    </>
   );
 }

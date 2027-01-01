@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
-import { useToolState } from "../../lib/useToolState";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMemo } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Copy } from "lucide-react";
-import { motion } from "framer-motion";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
+import ToolPage from "../../components/ToolPage";
+import { CopyButton } from "../../components/CopyButton";
+import Panel from "../../components/Panel";
+import { decodeBase64 } from "../../lib/base64";
+import { useToolState } from "../../lib/useToolState";
 
 function decodeJWT(token: string) {
   try {
@@ -15,9 +16,7 @@ function decodeJWT(token: string) {
     if (parts.length !== 3) throw new Error("Invalid JWT format");
 
     const decode = (str: string) => {
-      const padded = str.replace(/-/g, "+").replace(/_/g, "/");
-      const decoded = atob(padded);
-      return JSON.parse(decoded);
+      return JSON.parse(decodeBase64(str));
     };
 
     const header = decode(parts[0]);
@@ -35,35 +34,22 @@ function decodeJWT(token: string) {
   }
 }
 
+const EXAMPLE =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI5MjAwfQ.c2lnbmF0dXJlLWZvci1kZW1vLW9ubHk";
+
 export default function JwtDecoder() {
   const [input, setInput] = useToolState("jwtDecoder_input", "", "jwt");
-  const [output, setOutput] = useToolState("jwtDecoder_output", "");
+  const result = useMemo(() => (input.trim() ? decodeJWT(input.trim()) : null), [input]);
+  const valid = result && !result.error;
 
-  useEffect(() => {
-    if (input.trim()) {
-      const result = decodeJWT(input.trim());
-      if (result.error) {
-        setOutput(JSON.stringify({ error: result.error }, null, 2));
-      } else {
-        setOutput(
-          JSON.stringify(
-            {
-              header: result.header,
-              payload: result.payload,
-              signature: result.signature,
-            },
-            null,
-            2
-          )
-        );
-      }
-    } else {
-      setOutput("");
-    }
-  }, [input, setOutput]);
+  const sections = [
+    { title: "Header", height: "h-32", text: valid ? JSON.stringify(result.header, null, 2) : "" },
+    { title: "Payload", height: "h-64", text: valid ? JSON.stringify(result.payload, null, 2) : "" },
+    { title: "Signature", height: "h-20", text: valid ? (result.signature ?? "") : "" },
+  ];
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-6">
+    <>
       <PageMeta canonicalPath="/workspace/jwt-decoder" />
       <Helmet>
         <title>JWT Decoder & Inspector | DevBox</title>
@@ -99,129 +85,102 @@ export default function JwtDecoder() {
           })}
         </script>
       </Helmet>
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">JWT Decoder & Inspector</h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Paste a JSON Web Token below to instantly decode and inspect its header, payload, and signature.
-        </p>
-      </header>
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="grid gap-4 md:grid-cols-2"
-      >
-        {/* Input */}
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle>JWT Token</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Paste your JWT token here..."
-              className="bg-gray-900 text-blue-400 rounded-md min h-[500px] font-mono text-sm focus:outline-none focus-visible:ring-0"
-            />
-          </CardContent>
-        </Card>
 
-        {/* Output */}
-        <Card className="shadow-sm relative">
-          <CardHeader className="flex justify-between items-center">
-            <CardTitle>Decoded Result</CardTitle>
-            {output && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigator.clipboard.writeText(output)}
-                className="gap-2"
-              >
-                <Copy size={14} /> Copy
-              </Button>
-            )}
-          </CardHeader>
-          <CardContent>
-            <pre className="h-[500px] overflow-auto rounded-md bg-gray-950 p-4 font-mono text-sm text-gray-100 whitespace-pre-wrap break-words">
-              <code>{output ? output : "Decoded result will appear here..."}</code>
-            </pre>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      <section className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">What you can inspect</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Header, payload, signature, and common claims like `exp`, `iat`, and `aud`.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Private by design</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Decoding runs entirely in your browser — your token is never sent to a server or stored anywhere.
-          </p>
-        </div>
-      </section>
-
-      {/* Informational Content */}
-      <section className="mt-10 space-y-6 text-gray-700 dark:text-gray-300 leading-relaxed">
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">How to Use the JWT Decoder</h2>
-          <ol className="list-decimal ml-6 space-y-2">
-            <li>Paste your full JWT token into the input field on the left.</li>
+      <ToolPage
+        title="JWT Decoder & Inspector"
+        description="Paste a JSON Web Token to decode its header, payload, and signature. Decoding runs in your browser, so the token is never sent to a server."
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setInput(EXAMPLE)}>
+              Try example
+            </Button>
+          </>
+        }
+        docs={
+          <>
+            <h2>How to Use the JWT Decoder</h2>
+          <ol>
+            <li>Paste your full JWT token into the input field.</li>
             <li>The decoder automatically splits the token into its three parts: header, payload, and signature.</li>
-            <li>View the decoded JSON in the output panel on the right.</li>
-            <li>Click <strong>Copy</strong> to copy the decoded result to your clipboard.</li>
+            <li>View each decoded part in its own panel.</li>
+            <li>Use the copy button on a panel to copy that part to your clipboard.</li>
           </ol>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">What is a JSON Web Token (JWT)?</h2>
+          <h2>What is a JSON Web Token (JWT)?</h2>
           <p>
             A JSON Web Token (JWT) is a compact, URL-safe token format used to securely transmit information between
             parties as a JSON object. JWTs are commonly used for authentication and authorization in web applications
             and REST APIs.
           </p>
-          <p className="mt-2">
-            A JWT consists of three Base64URL-encoded parts separated by dots (<code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">.</code>):
+          <p>
+            A JWT consists of three Base64URL-encoded parts separated by dots (<code>.</code>):
           </p>
-          <ul className="list-disc ml-6 mt-2 space-y-1">
-            <li><strong>Header</strong> — specifies the token type (<code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">JWT</code>) and the signing algorithm (e.g., <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">HS256</code>, <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">RS256</code>).</li>
-            <li><strong>Payload</strong> — contains claims: data like user ID, roles, expiration time (<code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">exp</code>), issued-at time (<code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">iat</code>), and custom fields.</li>
+          <ul>
+            <li><strong>Header</strong> — specifies the token type (<code>JWT</code>) and the signing algorithm (e.g., <code>HS256</code>, <code>RS256</code>).</li>
+            <li><strong>Payload</strong> — contains claims: data like user ID, roles, expiration time (<code>exp</code>), issued-at time (<code>iat</code>), and custom fields.</li>
             <li><strong>Signature</strong> — used to verify the token hasn't been tampered with. It is computed by signing the encoded header and payload with a secret or private key.</li>
           </ul>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Common JWT Payload Claims</h2>
-          <ul className="list-disc ml-6 space-y-1">
-            <li><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">sub</code> — Subject: identifies the user or entity the token refers to.</li>
-            <li><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">iss</code> — Issuer: the server or service that created the token.</li>
-            <li><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">exp</code> — Expiration time: Unix timestamp after which the token is invalid.</li>
-            <li><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">iat</code> — Issued at: Unix timestamp when the token was created.</li>
-            <li><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">aud</code> — Audience: intended recipients of the token.</li>
-            <li><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">roles</code> / <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">scope</code> — Custom claims for authorization (not standardized).</li>
+          <h2>Common JWT Payload Claims</h2>
+          <ul>
+            <li><code>sub</code> — Subject: identifies the user or entity the token refers to.</li>
+            <li><code>iss</code> — Issuer: the server or service that created the token.</li>
+            <li><code>exp</code> — Expiration time: Unix timestamp after which the token is invalid.</li>
+            <li><code>iat</code> — Issued at: Unix timestamp when the token was created.</li>
+            <li><code>aud</code> — Audience: intended recipients of the token.</li>
+            <li><code>roles</code> / <code>scope</code> — Custom claims for authorization (not standardized).</li>
           </ul>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Security Note</h2>
+          <h2>Security Note</h2>
           <p>
             This decoder runs entirely in your browser — no token data is sent to any server. However, never paste
             production tokens containing sensitive data into any public online tool. Use this tool for debugging
             tokens in development environments only.
           </p>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Related Tools</h2>
-          <ul className="list-disc ml-6 text-blue-600 dark:text-blue-400 space-y-1">
-            <li><Link to="/workspace/json-formatter" className="hover:underline">JSON Formatter</Link></li>
-            <li><Link to="/workspace/base64-tool" className="hover:underline">Base64 Encoder / Decoder</Link></li>
-            <li><Link to="/workspace/curl-converter" className="hover:underline">cURL Converter</Link></li>
+          <h2>Related Tools</h2>
+          <ul>
+            <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
+            <li><Link to="/workspace/base64-tool">Base64 Encoder / Decoder</Link></li>
+            <li><Link to="/workspace/curl-converter">cURL Converter</Link></li>
           </ul>
+          </>
+        }
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <Panel title={<label htmlFor="jwt-input">JWT token</label>} className="flex flex-col">
+            <Textarea
+              id="jwt-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Paste your JWT here"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              aria-invalid={Boolean(result?.error)}
+              aria-describedby="jwt-status"
+              className="field-sizing-fixed min-h-52 flex-1 resize-none rounded-none border-0 p-4 font-mono leading-relaxed break-all focus-visible:ring-2 focus-visible:ring-inset md:min-h-96"
+            />
+            <p
+              id="jwt-status"
+              role="status"
+              className={`border-t px-4 py-2.5 text-[0.8125rem] ${result?.error ? "text-destructive" : "text-muted-foreground"}`}
+            >
+              {result?.error
+                ? "This is not a valid JWT. A token has three Base64URL parts separated by dots."
+                : valid
+                  ? "Decoded. The signature is not verified."
+                  : "Waiting for a token"}
+            </p>
+          </Panel>
+
+          <div className="grid min-w-0 content-start gap-4">
+            {sections.map(({ title, height, text }) => (
+              <Panel key={title} title={title} actions={<CopyButton value={text} label={title.toLowerCase()} />}>
+                <pre tabIndex={0} className={`${height} overflow-auto -outline-offset-2 p-4 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap`}>
+                  {text || <span className="text-muted-foreground">Appears here once decoded</span>}
+                </pre>
+              </Panel>
+            ))}
+          </div>
         </div>
-      </section>
-    </div>
+      </ToolPage>
+    </>
   );
 }

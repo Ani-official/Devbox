@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import CodeEditor from "../../components/Editor";
+import { ShareButton } from "../../components/CopyButton";
+import { formatJson } from "../../lib/json";
 import { useToolState } from "../../lib/useToolState";
 import { Button } from "@/components/ui/button";
-import { Code2, Share } from "lucide-react";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
+import ToolPage from "../../components/ToolPage";
+
+const EXAMPLE = '{"name":"DevBox","tools":["json","regex","curl"],"limits":{"upload":false,"signup":false},"version":3}';
 
 export default function JsonFormatter() {
   const [jsonInput, setJsonInput, getShareableUrl] = useToolState(
@@ -12,25 +17,31 @@ export default function JsonFormatter() {
     "{}",
     "data"
   );
-  const [error, setError] = useState<string | null>(null);
+  const [changed, setChanged] = useState(false);
 
-  const handleFormat = () => {
+  // Validate as you type, so problems show before pressing Format.
+  const error = useMemo(() => {
+    if (!jsonInput.trim()) return null;
     try {
-      const parsed = JSON.parse(jsonInput);
-      setJsonInput(JSON.stringify(parsed, null, 2));
-      setError(null);
+      JSON.parse(jsonInput);
+      return null;
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Invalid JSON");
+      return error instanceof Error ? error.message : "Invalid JSON";
     }
+  }, [jsonInput]);
+
+  const handleChange = (value: string) => {
+    setChanged(true);
+    setJsonInput(value);
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(getShareableUrl());
-    alert("Link copied to clipboard!");
+  const handleFormat = () => {
+    if (error || !jsonInput.trim()) return;
+    setJsonInput(formatJson(jsonInput));
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <>
       <PageMeta canonicalPath="/workspace/json-formatter" />
 
       <Helmet>
@@ -90,84 +101,77 @@ export default function JsonFormatter() {
         </script>
       </Helmet>
 
-      <header className="mb-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800 dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-200">
-          <Code2 className="h-4 w-4" />
-          Live JSON formatting workspace
-        </div>
-        <h1 className="mt-4 text-3xl font-bold text-slate-950 dark:text-white">
-          Free Online JSON Formatter & Validator
-        </h1>
-        <p className="mt-2 max-w-3xl text-slate-600 dark:text-slate-300">
-          Format messy JSON, validate its structure, and generate a shareable link without leaving the browser.
-        </p>
-      </header>
+      <ToolPage
+        title="Free Online JSON Formatter & Validator"
+        description="Format messy JSON, validate its structure, and generate a shareable link without leaving the browser."
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => handleChange(EXAMPLE)}>
+              Try example
+            </Button>
+            <ShareButton getUrl={getShareableUrl} />
+            <Button onClick={handleFormat} disabled={Boolean(error) || !jsonInput.trim()}>
+              Format JSON
+            </Button>
+          </>
+        }
+        docs={
+          <>
+            <h2>How to Use the JSON Formatter</h2>
+            <ol>
+              <li>Paste your JSON into the editor above.</li>
+              <li>Click the <strong>Format JSON</strong> button.</li>
+              <li>View your clean, readable JSON output instantly.</li>
+              <li>Click <strong>Copy link</strong> to share your formatted JSON.</li>
+            </ol>
 
-      <section aria-label="JSON Editor" className="rounded-3xl border border-slate-200 bg-white/85 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-        <h2 className="sr-only">JSON Editor</h2>
-        <CodeEditor value={jsonInput} onChange={setJsonInput} />
-        {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            onClick={handleFormat}
-            variant="secondary"
-            className="bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700"
-          >
-            Format JSON
-          </Button>
-          <Button
-            onClick={handleCopyLink}
-            variant="secondary"
-            size="icon"
-            className="flex h-10 w-auto items-center gap-2 bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-          >
-            <Share className="h-4 w-4" />
-            Share
-          </Button>
-        </div>
-      </section>
-
-      <section className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-3xl border border-slate-200 bg-white/85 p-6 text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
-          <h2 className="text-xl font-semibold text-slate-950 dark:text-white">How to Use the JSON Formatter</h2>
-          <ol className="mt-4 list-decimal space-y-2 pl-6">
-            <li>Paste your JSON into the editor above.</li>
-            <li>Click the Format JSON button.</li>
-            <li>View your clean, readable JSON output instantly.</li>
-            <li>Click Share to copy a link to your formatted JSON.</li>
-          </ol>
-
-          <h2 className="mt-8 text-xl font-semibold text-slate-950 dark:text-white">Why Use DevBox JSON Formatter?</h2>
-          <ul className="mt-4 list-disc space-y-1 pl-6">
-            <li>Fast, secure, and works directly in your browser.</li>
-            <li>Automatically detects and highlights syntax errors.</li>
-            <li>Generates a shareable URL for collaboration.</li>
-            <li>No data is stored or uploaded - 100% client-side.</li>
-          </ul>
-        </div>
-
-        <aside className="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950/70">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
-            Common fixes
-          </p>
-          <h3 className="mt-3 text-2xl font-bold text-slate-950 dark:text-white">
-            Catch the errors that break your JSON
-          </h3>
-          <p className="mt-3 text-slate-600 dark:text-slate-300">
-            Formatting instantly surfaces the usual culprits: trailing commas, missing quotes, mismatched braces, and
-            single quotes where JSON requires double quotes.
-          </p>
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Example result</p>
-            <pre className="mt-3 overflow-auto rounded-xl bg-slate-950 p-4 text-xs text-slate-100">
+            <h2>Catch the errors that break your JSON</h2>
+            <p>
+              Validation instantly surfaces the usual culprits: trailing commas, missing quotes, mismatched braces, and
+              single quotes where JSON requires double quotes. Once it parses, the result looks like this:
+            </p>
+            <pre>
               <code>{`{
   "name": "DevBox",
   "tools": ["json", "regex", "curl"]
 }`}</code>
             </pre>
-          </div>
-        </aside>
-      </section>
-    </div>
+
+            <h2>Why Use DevBox JSON Formatter?</h2>
+            <ul>
+              <li>Fast, secure, and works directly in your browser.</li>
+              <li>Automatically detects syntax errors.</li>
+              <li>Generates a shareable URL for collaboration.</li>
+              <li>Your data is never uploaded: 100% client-side.</li>
+            </ul>
+          </>
+        }
+      >
+        <CodeEditor
+          label="JSON"
+          value={jsonInput}
+          onChange={handleChange}
+          height={420}
+          placeholder="Paste JSON here"
+          footer={
+            <p role="status" className="flex min-h-5 items-start gap-2">
+              {error ? (
+                <>
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+                  <span className="min-w-0 text-destructive [overflow-wrap:anywhere]">{error}</span>
+                </>
+              ) : jsonInput.trim() && changed ? (
+                <>
+                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                  Valid JSON
+                </>
+              ) : (
+                "Checked as you type"
+              )}
+            </p>
+          }
+        />
+      </ToolPage>
+    </>
   );
 }

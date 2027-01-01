@@ -8,7 +8,7 @@ import {
   Palette,
   FileCode2,
   Image,
-  Binary as BitIcon,
+  Cpu,
   ScanSearch,
   GitBranch,
   ShieldAlert,
@@ -91,7 +91,7 @@ const guides: GuideCard[] = [
     title: "The Bit-Level Mechanics of Base64 Encoding",
     desc: "How 3 bytes become 4 characters, worked bit-by-bit, plus padding, alphabets, and why it isn't encryption.",
     to: "/guides/base64-bit-mechanics",
-    icon: BitIcon,
+    icon: Cpu,
     time: "8 min read",
   },
   {
@@ -161,7 +161,7 @@ const guides: GuideCard[] = [
 
 export default function GuidesIndex() {
   return (
-    <div className="mx-auto max-w-5xl px-1 py-8">
+    <div>
       <PageMeta
         title="Developer Guides & Tutorials | DevBox"
         description="Practical, example-driven guides on JSON, regex, cURL, JWTs, Base64, color formats, YAML, and SVG optimization — written to help you finish a specific task."
@@ -176,44 +176,31 @@ export default function GuidesIndex() {
         }}
       />
 
-      <header className="mb-8 max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
-          Guides &amp; tutorials
-        </p>
-        <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-950 dark:text-white">
-          Developer guides
-        </h1>
-        <p className="mt-3 text-lg text-slate-600 dark:text-slate-300">
+      <header className="mb-8 max-w-[36em]">
+        <h1 className="text-3xl font-semibold tracking-[-0.025em] md:text-4xl">Developer guides</h1>
+        <p className="mt-3 text-lg text-muted-foreground">
           Short, practical walkthroughs with copy-paste examples. Each guide pairs with a browser-based tool so
           you can try the workflow immediately.
         </p>
       </header>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        {guides.map((g) => {
-          const Icon = g.icon;
-          return (
+      <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-2">
+        {guides.map(({ title, desc, to, icon: Icon, time }) => (
+          <li key={to} className="bg-card">
             <Link
-              key={g.to}
-              to={g.to}
-              className="group flex flex-col rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-sm transition-transform hover:-translate-y-1 dark:border-slate-800 dark:bg-slate-900/70"
+              to={to}
+              className="group flex h-full gap-4 p-5 -outline-offset-2 transition-colors hover:bg-accent/60 sm:p-6"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                  {g.time}
-                </span>
+              <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
+              <div className="min-w-0">
+                <h2 className="font-semibold transition-colors group-hover:text-brand">{title}</h2>
+                <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{desc}</p>
+                <p className="mt-3 text-[0.8125rem] text-muted-foreground">{time}</p>
               </div>
-              <h2 className="mt-4 text-xl font-semibold text-slate-950 group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-300">
-                {g.title}
-              </h2>
-              <p className="mt-2 text-slate-600 dark:text-slate-300">{g.desc}</p>
             </Link>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
