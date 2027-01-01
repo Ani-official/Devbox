@@ -27,12 +27,20 @@ export default function About() {
         and keep every page fast, clean, and genuinely useful.
       </p>
 
-      <h2>What Makes DevBox Different</h2>
+      <h2>How the tools work</h2>
+      <p>
+        Everything you type is processed by code running in your own browser. There is no account and no DevBox server that
+        receives your input. You can check this yourself: open your browser's developer tools, switch to the Network tab and
+        use any tool. Your text won't appear in a request.
+      </p>
+      <p>Three things are worth knowing:</p>
       <ul>
-        <li>Tools run directly in the browser so users can work without creating an account.</li>
-        <li>Each utility includes practical examples, not just an input box and output pane.</li>
-        <li>Supporting pages explain the use case, edge cases, and best practices.</li>
-        <li>The site is structured to be easy to navigate on mobile and desktop.</li>
+        <li>Your last input is saved in your browser's local storage, so it is still there when you come back.</li>
+        <li>Links made with Copy link contain your input. It isn't sent to us, but anyone with the link can read it.</li>
+        <li>
+          The code editor is loaded from a public library host (unpkg), and ads and cookies are described in the{" "}
+          <Link to="/privacy-policy">privacy policy</Link>.
+        </li>
       </ul>
 
       <h2>Our Tools</h2>
@@ -87,15 +95,21 @@ export default function About() {
         </li>
       </ul>
 
-      <h2>How We Approach Content</h2>
-      <p>
-        Each page answers a real question. That means a clear purpose, worked examples you can copy, and enough
-        explanation to actually finish the task — not just an empty input box.
-      </p>
-      <p>
-        We also keep the site privacy-first: inputs stay local in the browser wherever possible, and the public policy pages
-        explain how third-party services such as AdSense are used.
-      </p>
+      <h2>What we care about</h2>
+      <ul>
+        <li>
+          <strong>Results you can trust.</strong> The JSON tools keep long numbers exact and the Base64 tools handle accents
+          and emoji, two places where quick converters often go wrong.
+        </li>
+        <li>
+          <strong>Saying what doesn't work.</strong> Each tool page lists its limits. The cURL converter, for example, names
+          the options it leaves out.
+        </li>
+        <li>
+          <strong>Examples that were run.</strong> The outputs, error messages and timings on the tool pages come from
+          running the tools, not from memory.
+        </li>
+      </ul>
 
       <h2>Contact</h2>
       <p>

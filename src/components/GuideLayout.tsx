@@ -4,22 +4,25 @@ import { Helmet } from "@/lib/helmet";
 import { ChevronRight } from "lucide-react";
 import AdSlot from "./AdSlot";
 import PageMeta from "./PageMeta";
-import FaqList from "./FaqList";
+import FaqSection from "./FaqSection";
+import RelatedLinks from "./RelatedLinks";
+import type { RelatedLink } from "./RelatedLinks";
 import type { Faq } from "./FaqList";
 
 export type { Faq };
-type RelLink = { label: string; to: string };
 
 type GuideLayoutProps = {
   title: string;
   description: string;
   canonicalPath: string;
   updated?: string;
+  /** ISO date for search engines. Change it together with `updated`. */
+  dateModified?: string;
   readingTime?: string;
   children: ReactNode;
   faqs?: Faq[];
-  relatedTools?: RelLink[];
-  relatedGuides?: RelLink[];
+  relatedTools?: RelatedLink[];
+  relatedGuides?: RelatedLink[];
 };
 
 const SITE = "https://devbox-gamma.vercel.app";
@@ -29,6 +32,7 @@ export default function GuideLayout({
   description,
   canonicalPath,
   updated = "July 2026",
+  dateModified = "2026-07-01",
   readingTime,
   children,
   faqs = [],
@@ -49,28 +53,14 @@ export default function GuideLayout({
       name: "DevBox",
       url: SITE,
     },
-    dateModified: "2026-07-01",
+    dateModified,
   };
-
-  const faqSchema =
-    faqs.length > 0
-      ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqs.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }
-      : null;
 
   return (
     <article className="mx-auto max-w-[45.2em]">
       <PageMeta title={`${title} | DevBox`} description={description} canonicalPath={canonicalPath} />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
-        {faqSchema ? <script type="application/ld+json">{JSON.stringify(faqSchema)}</script> : null}
       </Helmet>
 
       {/* Breadcrumb */}
@@ -109,41 +99,9 @@ export default function GuideLayout({
 
       <AdSlot placement="guide" className="mt-14" />
 
-      {faqs.length > 0 && (
-        <section className="mt-14" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="mb-4 text-[1.375rem] font-semibold tracking-tight">
-            Frequently asked questions
-          </h2>
-          <FaqList items={faqs} />
-        </section>
-      )}
+      <FaqSection faqs={faqs} />
 
-      {(relatedTools.length > 0 || relatedGuides.length > 0) && (
-        <section className="mt-14 grid gap-8 sm:grid-cols-2">
-          {relatedTools.length > 0 && <RelatedLinks title="Try the tools" links={relatedTools} />}
-          {relatedGuides.length > 0 && <RelatedLinks title="Related guides" links={relatedGuides} />}
-        </section>
-      )}
+      <RelatedLinks tools={relatedTools} guides={relatedGuides} />
     </article>
-  );
-}
-
-function RelatedLinks({ title, links }: { title: string; links: RelLink[] }) {
-  return (
-    <div>
-      <h2 className="font-semibold">{title}</h2>
-      <ul className="mt-2">
-        {links.map((link) => (
-          <li key={link.to}>
-            <Link
-              to={link.to}
-              className="flex items-center py-1.5 text-[0.9375rem] text-brand underline-offset-4 hover:underline pointer-coarse:min-h-11"
-            >
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

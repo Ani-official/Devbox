@@ -6,202 +6,169 @@
   <!-- Homepage -->
   <url>
     <loc>https://devbox-gamma.vercel.app/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <!-- About Page -->
   <url>
     <loc>https://devbox-gamma.vercel.app/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/contact</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/editorial-policy</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/terms</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <!-- Privacy Policy -->
   <url>
     <loc>https://devbox-gamma.vercel.app/privacy-policy</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/json-formatting</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/regex-testing</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/curl-to-fetch</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/jwt-decoding</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/base64-encoding</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/color-formats</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/json-yaml</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/svg-optimization</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/base64-bit-mechanics</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/json-parsing-internals</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/regex-engine-internals</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/jwt-security</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/color-theory</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/http-request-anatomy</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/svg-rendering-internals</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/yaml-design-tradeoffs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/character-encoding</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/guides/url-encoding</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-09-29</lastmod>
   </url>
 
   <!-- Tools -->
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/json-formatter</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/regex-tester</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/curl-converter</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/base64-tool</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/color-converter</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/svg-optimizer</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/json-yaml-converter</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 
   <url>
     <loc>https://devbox-gamma.vercel.app/workspace/jwt-decoder</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
 </urlset>

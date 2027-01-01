@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import CodeEditor from "../../components/Editor";
 import { ShareButton } from "../../components/CopyButton";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
+import { curlContent } from "../../content/tools/curl";
 
 function parseCurl(curl: string) {
   const cmd = curl.trim().slice(5);
@@ -124,26 +124,7 @@ export default function CurlConverter() {
             <ShareButton getUrl={getShareableUrl} />
           </>
         }
-        docs={
-          <>
-            <h2>Tips for Developers</h2>
-            <ul>
-              <li>Use Fetch for lightweight front-end requests.</li>
-              <li>Use Axios for advanced requests with interceptors or automatic JSON parsing.</li>
-              <li>Verify headers and body are correctly converted for POST/PUT requests.</li>
-              <li>Test APIs locally before integrating into production code.</li>
-            </ul>
-
-            <h2>Related Tools</h2>
-            <ul>
-              <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
-              <li><Link to="/workspace/regex-tester">Regex Tester</Link></li>
-              <li><Link to="/workspace/color-converter">Color Converter</Link></li>
-              <li><Link to="/workspace/svg-optimizer">SVG Optimizer</Link></li>
-              <li><Link to="/workspace/base64-tool">Base64 Encoder/Decoder</Link></li>
-            </ul>
-          </>
-        }
+        content={curlContent}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <CodeEditor

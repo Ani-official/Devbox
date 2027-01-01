@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -6,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
+import { regexContent } from "../../content/tools/regex";
 import { ShareButton } from "../../components/CopyButton";
 import MatchText from "../../components/MatchText";
 import Panel from "../../components/Panel";
@@ -95,41 +95,7 @@ export default function RegexTester() {
             <ShareButton getUrl={getUrl} />
           </>
         }
-        docs={
-          <>
-            <h2>How to Use the Regex Tester</h2>
-          <ol>
-            <li>Enter your regular expression pattern in the <strong>Pattern</strong> field (without leading/trailing slashes).</li>
-            <li>Set regex flags in the <strong>Flags</strong> field (e.g., <code>g</code> for global, <code>i</code> for case-insensitive).</li>
-            <li>Paste or type your test text in the <strong>Test text</strong> area.</li>
-            <li>Matches are highlighted in yellow in real time as you type.</li>
-            <li>Click <strong>Copy link</strong> to copy a URL with your pattern, flags, and text pre-filled.</li>
-          </ol>
-          <h2>Regex Flags Explained</h2>
-          <ul>
-            <li><code>g</code> — <strong>Global</strong>: find all matches, not just the first one.</li>
-            <li><code>i</code> — <strong>Case-insensitive</strong>: match uppercase and lowercase letters equally.</li>
-            <li><code>m</code> — <strong>Multiline</strong>: <code>^</code> and <code>$</code> match start/end of each line, not just the whole string.</li>
-            <li><code>s</code> — <strong>Dotall</strong>: makes <code>.</code> match newline characters too.</li>
-            <li><code>u</code> — <strong>Unicode</strong>: enables full Unicode matching.</li>
-          </ul>
-          <h2>Common Regex Patterns</h2>
-          <ul>
-            <li>Email address: <code>[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{"{2,}"}</code></li>
-            <li>URL: <code>https?:\/\/[\w\-]+(\.[\w\-]+)+([\w\-.,@?^=%&:/~+#]*)?</code></li>
-            <li>IPv4 address: <code>(\d{"{1,3}"}\.){"{3}"}\d{"{1,3}"}</code></li>
-            <li>Date (YYYY-MM-DD): <code>\d{"{4}"}-\d{"{2}"}-\d{"{2}"}</code></li>
-            <li>Hex color code: <code>#([a-fA-F0-9]{"{6}"}|[a-fA-F0-9]{"{3}"})</code></li>
-            <li>Phone number (US): <code>(\+1[\s\-]?)?\(?\d{"{3}"}\)?[\s\-]?\d{"{3}"}[\s\-]?\d{"{4}"}</code></li>
-          </ul>
-          <h2>Related Tools</h2>
-          <ul>
-            <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
-            <li><Link to="/workspace/curl-converter">cURL Converter</Link></li>
-            <li><Link to="/workspace/jwt-decoder">JWT Decoder</Link></li>
-          </ul>
-          </>
-        }
+        content={regexContent}
       >
         <div className="grid gap-4">
           <div>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
+import { jsonContent } from "../../content/tools/json";
 
 const EXAMPLE = '{"name":"DevBox","tools":["json","regex","curl"],"limits":{"upload":false,"signup":false},"version":3}';
 
@@ -115,37 +116,7 @@ export default function JsonFormatter() {
             </Button>
           </>
         }
-        docs={
-          <>
-            <h2>How to Use the JSON Formatter</h2>
-            <ol>
-              <li>Paste your JSON into the editor above.</li>
-              <li>Click the <strong>Format JSON</strong> button.</li>
-              <li>View your clean, readable JSON output instantly.</li>
-              <li>Click <strong>Copy link</strong> to share your formatted JSON.</li>
-            </ol>
-
-            <h2>Catch the errors that break your JSON</h2>
-            <p>
-              Validation instantly surfaces the usual culprits: trailing commas, missing quotes, mismatched braces, and
-              single quotes where JSON requires double quotes. Once it parses, the result looks like this:
-            </p>
-            <pre>
-              <code>{`{
-  "name": "DevBox",
-  "tools": ["json", "regex", "curl"]
-}`}</code>
-            </pre>
-
-            <h2>Why Use DevBox JSON Formatter?</h2>
-            <ul>
-              <li>Fast, secure, and works directly in your browser.</li>
-              <li>Automatically detects syntax errors.</li>
-              <li>Generates a shareable URL for collaboration.</li>
-              <li>Your data is never uploaded: 100% client-side.</li>
-            </ul>
-          </>
-        }
+        content={jsonContent}
       >
         <CodeEditor
           label="JSON"

@@ -246,6 +246,8 @@
     vertical-align: top;
   }
   .prose-doc :where(th) { font-weight: 600; color: var(--foreground); }
+  /* Short code samples stay whole; explanations in the last column may wrap. */
+  .prose-doc :where(td:not(:last-child) code) { white-space: nowrap; }
   .prose-doc > :first-child { margin-top: 0; }
 }
 

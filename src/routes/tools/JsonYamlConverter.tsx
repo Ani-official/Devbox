@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useState } from "react";
 import CodeEditor from "../../components/Editor";
 import { ShareButton } from "../../components/CopyButton";
@@ -9,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
+import { yamlContent } from "../../content/tools/yaml";
 
 type Mode = "json-to-yaml" | "yaml-to-json";
 
@@ -109,43 +109,7 @@ export default function JsonYamlConverter() {
             </Button>
           </>
         }
-        docs={
-          <>
-            <h2>How to Use the JSON ⇄ YAML Converter</h2>
-          <ol>
-            <li>Choose direction: <strong>JSON → YAML</strong> or <strong>YAML → JSON</strong> with the direction switch.</li>
-            <li>Paste your input into the input panel.</li>
-            <li>Click <strong>Convert</strong> to see the output.</li>
-            <li>Use <strong>Reset</strong> to clear both panels and start fresh.</li>
-            <li>Click <strong>Copy link</strong> to copy a link with your current input pre-filled.</li>
-          </ol>
-          <h2>JSON vs YAML — Key Differences</h2>
-          <ul>
-            <li>
-              <strong>JSON (JavaScript Object Notation)</strong> — uses curly braces, quotes around keys, and explicit
-              commas. Universally supported by APIs, databases, and programming languages. Strict syntax.
-            </li>
-            <li>
-              <strong>YAML (YAML Ain't Markup Language)</strong> — uses indentation instead of braces, no quotes required
-              for most strings. More human-readable and commonly used in configuration files (Docker Compose, Kubernetes,
-              GitHub Actions, Ansible).
-            </li>
-          </ul>
-          <h2>When to Use Each Format</h2>
-          <ul>
-            <li>Use <strong>JSON</strong> for REST APIs, request/response payloads, and data exchange between services.</li>
-            <li>Use <strong>YAML</strong> for configuration files, CI/CD pipelines, and infrastructure-as-code tools where human readability matters.</li>
-            <li>Convert <strong>JSON → YAML</strong> when migrating API responses into config files or Helm charts.</li>
-            <li>Convert <strong>YAML → JSON</strong> when your API or tool requires JSON input and you only have a YAML config.</li>
-          </ul>
-          <h2>Related Tools</h2>
-          <ul>
-            <li><Link to="/workspace/json-formatter">JSON Formatter & Validator</Link></li>
-            <li><Link to="/workspace/curl-converter">cURL Converter</Link></li>
-            <li><Link to="/workspace/jwt-decoder">JWT Decoder</Link></li>
-          </ul>
-          </>
-        }
+        content={yamlContent}
       >
         <div className="mb-4">
           <Segmented<Mode>

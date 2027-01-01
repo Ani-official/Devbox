@@ -1,18 +1,21 @@
 import type { ReactNode } from "react";
+import type { ToolContent } from "../content/tools/types";
 import AdSlot from "./AdSlot";
+import FaqSection from "./FaqSection";
+import RelatedLinks from "./RelatedLinks";
 
 /** Shared skeleton for every tool: heading and actions, work area, then docs. */
 export default function ToolPage({
   title,
   description,
   actions,
-  docs,
+  content,
   children,
 }: {
   title: string;
   description: ReactNode;
   actions?: ReactNode;
-  docs: ReactNode;
+  content: ToolContent;
   children: ReactNode;
 }) {
   return (
@@ -26,7 +29,11 @@ export default function ToolPage({
       </header>
       {children}
       <AdSlot placement="tool" className="mt-14" />
-      <div className="prose-doc mt-14 border-t pt-10">{docs}</div>
+      <div className="mt-14 max-w-[45.2em] border-t pt-10">
+        <div className="prose-doc">{content.body}</div>
+        <FaqSection faqs={content.faqs} />
+        <RelatedLinks tools={content.tools} guides={content.guides} />
+      </div>
     </>
   );
 }

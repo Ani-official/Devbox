@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Download } from "lucide-react";
 import CodeEditor from "../../components/Editor";
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
+import { svgContent } from "../../content/tools/svg";
 
 const EXAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <!-- Exported from a design tool -->
@@ -134,53 +134,7 @@ export default function SvgOptimizer() {
             </Button>
           </>
         }
-        docs={
-          <>
-            <h2>How to Use the SVG Optimizer</h2>
-          <ol>
-            <li>Paste your SVG markup into the input editor.</li>
-            <li>It is optimized as you type, and the size saving is shown under the result.</li>
-            <li>Switch between <strong>Preview</strong> and <strong>Code</strong> to review the cleaned SVG.</li>
-            <li>Copy the optimized SVG or download it as a file.</li>
-            <li>Use <strong>Copy link</strong> to generate a link with your current SVG pre-filled.</li>
-          </ol>
-          <h2>What Does SVG Optimization Do?</h2>
-          <p>
-            SVG files exported from design tools like Figma, Illustrator, or Inkscape often contain significant
-            bloat: editor metadata, unused definitions, redundant group wrappers, and verbose attribute formats.
-            Optimization strips this out while preserving the visual output. This tool runs{" "}
-            <a href="https://svgo.dev" target="_blank" rel="noreferrer">SVGO</a>, the standard open-source SVG
-            optimizer, in your browser.
-          </p>
-          <p>Optimizations applied:</p>
-          <ul>
-            <li>Removing XML declarations and editor-specific metadata (e.g., <code>{"<sodipodi:...>"}</code>).</li>
-            <li>Removing unused definitions and ids, hidden elements, and empty containers.</li>
-            <li>Collapsing redundant <code>{"<g>"}</code> wrapper elements.</li>
-            <li>Stripping empty attributes and default values.</li>
-            <li>Removing developer comments and whitespace.</li>
-            <li>Shortening path data and rounding coordinates to three decimal places.</li>
-          </ul>
-          <p>
-            Your own <code>{"<title>"}</code> and <code>{"<desc>"}</code> text is kept, because screen readers use it,
-            and icon sprites keep their <code>{"<symbol>"}</code> elements and ids. If other code refers to an id
-            inside a single SVG, check that it is still there.
-          </p>
-          <h2>Why Optimize SVGs?</h2>
-          <ul>
-            <li><strong>Faster page loads</strong> — smaller file sizes mean less data for browsers to download and parse.</li>
-            <li><strong>Cleaner code</strong> — optimized SVGs are easier to read and hand-edit if needed.</li>
-            <li><strong>Better performance</strong> — fewer DOM nodes in inline SVGs speed up browser rendering.</li>
-            <li><strong>Reduced storage</strong> — important when serving many icons or illustrations from a CDN.</li>
-          </ul>
-          <h2>Related Tools</h2>
-          <ul>
-            <li><Link to="/workspace/color-converter">Color Converter</Link></li>
-            <li><Link to="/workspace/base64-tool">Base64 Encoder / Decoder</Link></li>
-            <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
-          </ul>
-          </>
-        }
+        content={svgContent}
       >
         <div className="grid items-start gap-4 md:grid-cols-2">
           <CodeEditor

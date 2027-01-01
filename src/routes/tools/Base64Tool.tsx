@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import CodeEditor from "../../components/Editor";
 import { ShareButton } from "../../components/CopyButton";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
+import { base64Content } from "../../content/tools/base64";
 
 export default function Base64Tool() {
   const [input, setInput, getShareableUrl] = useToolState(
@@ -107,43 +107,7 @@ export default function Base64Tool() {
             <ShareButton getUrl={getShareableUrl} />
           </>
         }
-        docs={
-          <>
-            <h2>How to Use the Base64 Tool</h2>
-          <ol>
-            <li>Type or paste text into the <strong>Input</strong> field.</li>
-            <li>The <strong>Encoded (Base64)</strong> panel shows your input encoded as a Base64 string instantly.</li>
-            <li>The <strong>Decoded (UTF-8)</strong> panel shows the decoded text if you paste a valid Base64 string.</li>
-            <li>Click <strong>Try example</strong> to load a sample input and see the tool in action.</li>
-            <li>Use <strong>Copy link</strong> to copy a link with your current input pre-filled.</li>
-          </ol>
-          <h2>What is Base64?</h2>
-          <p>
-            Base64 is a binary-to-text encoding scheme that represents binary data using a set of 64 printable
-            ASCII characters (A–Z, a–z, 0–9, <code>+</code>, and <code>/</code>). It is widely used to safely
-            transmit binary data over systems that only support plain text, such as email (MIME), HTTP headers,
-            and JSON payloads.
-          </p>
-          <p>
-            Base64 encoding increases the size of the data by approximately 33%, but ensures that the content
-            survives transmission through text-only channels without corruption.
-          </p>
-          <h2>Common Use Cases</h2>
-          <ul>
-            <li>Encoding images or binary files to embed directly in HTML, CSS, or JSON.</li>
-            <li>Transmitting data in JWT tokens (the header and payload sections are Base64URL-encoded).</li>
-            <li>Encoding credentials in HTTP Basic Authentication headers.</li>
-            <li>Storing binary data in databases or configuration files that only support text.</li>
-            <li>Encoding email attachments in the MIME standard.</li>
-          </ul>
-          <h2>Related Tools</h2>
-          <ul>
-            <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
-            <li><Link to="/workspace/jwt-decoder">JWT Decoder</Link></li>
-            <li><Link to="/workspace/curl-converter">cURL Converter</Link></li>
-          </ul>
-          </>
-        }
+        content={base64Content}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div className="min-w-0 md:col-span-2">
