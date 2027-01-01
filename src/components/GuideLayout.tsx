@@ -58,7 +58,12 @@ export default function GuideLayout({
 
   return (
     <article className="mx-auto max-w-[45.2em]">
-      <PageMeta title={`${title} | DevBox`} description={description} canonicalPath={canonicalPath} />
+      <PageMeta
+        title={`${title} | DevBox`}
+        description={description}
+        canonicalPath={canonicalPath}
+        image={canonicalPath.replace("/guides/", "/previews/") + ".png"}
+      />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
       </Helmet>

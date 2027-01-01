@@ -56,7 +56,7 @@ export default function JsonYamlConverter() {
 
   return (
     <>
-      <PageMeta canonicalPath="/workspace/json-yaml-converter" />
+      <PageMeta canonicalPath="/workspace/json-yaml-converter" image="/preview-yaml.png" />
       <Helmet>
         <title>JSON to YAML Converter (and YAML to JSON) | DevBox</title>
         <meta

@@ -68,7 +68,6 @@ export default function Home() {
         title="DevBox - Online Developer Tools and Guides"
         description="DevBox is a free developer toolbox with utilities, step-by-step guides, and browser-based workflows for JSON, regex, cURL, SVG, Base64, and more."
         canonicalPath="/"
-        image="https://devbox-gamma.vercel.app/preview.png"
         schema={{
           "@context": "https://schema.org",
           "@type": "WebSite",
