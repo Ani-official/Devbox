@@ -53,7 +53,7 @@ export default function JwtDecoder() {
 
   return (
     <>
-      <PageMeta canonicalPath="/workspace/jwt-decoder" />
+      <PageMeta canonicalPath="/workspace/jwt-decoder" image="/preview-jwt.png" />
       <Helmet>
         <title>JWT Decoder & Inspector | DevBox</title>
         <meta
