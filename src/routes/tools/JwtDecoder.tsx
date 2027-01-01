@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
+import { jwtContent } from "../../content/tools/jwt";
 import { CopyButton } from "../../components/CopyButton";
 import Panel from "../../components/Panel";
 import { decodeBase64 } from "../../lib/base64";
@@ -99,52 +99,7 @@ export default function JwtDecoder() {
             </Button>
           </>
         }
-        docs={
-          <>
-            <h2>How to Use the JWT Decoder</h2>
-          <ol>
-            <li>Paste your full JWT token into the input field.</li>
-            <li>The decoder automatically splits the token into its three parts: header, payload, and signature.</li>
-            <li>View each decoded part in its own panel.</li>
-            <li>Use the copy button on a panel to copy that part to your clipboard.</li>
-          </ol>
-          <h2>What is a JSON Web Token (JWT)?</h2>
-          <p>
-            A JSON Web Token (JWT) is a compact, URL-safe token format used to securely transmit information between
-            parties as a JSON object. JWTs are commonly used for authentication and authorization in web applications
-            and REST APIs.
-          </p>
-          <p>
-            A JWT consists of three Base64URL-encoded parts separated by dots (<code>.</code>):
-          </p>
-          <ul>
-            <li><strong>Header</strong> — specifies the token type (<code>JWT</code>) and the signing algorithm (e.g., <code>HS256</code>, <code>RS256</code>).</li>
-            <li><strong>Payload</strong> — contains claims: data like user ID, roles, expiration time (<code>exp</code>), issued-at time (<code>iat</code>), and custom fields.</li>
-            <li><strong>Signature</strong> — used to verify the token hasn't been tampered with. It is computed by signing the encoded header and payload with a secret or private key.</li>
-          </ul>
-          <h2>Common JWT Payload Claims</h2>
-          <ul>
-            <li><code>sub</code> — Subject: identifies the user or entity the token refers to.</li>
-            <li><code>iss</code> — Issuer: the server or service that created the token.</li>
-            <li><code>exp</code> — Expiration time: Unix timestamp after which the token is invalid.</li>
-            <li><code>iat</code> — Issued at: Unix timestamp when the token was created.</li>
-            <li><code>aud</code> — Audience: intended recipients of the token.</li>
-            <li><code>roles</code> / <code>scope</code> — Custom claims for authorization (not standardized).</li>
-          </ul>
-          <h2>Security Note</h2>
-          <p>
-            This decoder runs entirely in your browser — no token data is sent to any server. However, never paste
-            production tokens containing sensitive data into any public online tool. Use this tool for debugging
-            tokens in development environments only.
-          </p>
-          <h2>Related Tools</h2>
-          <ul>
-            <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
-            <li><Link to="/workspace/base64-tool">Base64 Encoder / Decoder</Link></li>
-            <li><Link to="/workspace/curl-converter">cURL Converter</Link></li>
-          </ul>
-          </>
-        }
+        content={jwtContent}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Panel title={<label htmlFor="jwt-input">JWT token</label>} className="flex flex-col">

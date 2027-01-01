@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Helmet } from "@/lib/helmet";
@@ -7,6 +6,7 @@ import { CopyButton } from "../../components/CopyButton";
 import PageMeta from "../../components/PageMeta";
 import Panel from "../../components/Panel";
 import ToolPage from "../../components/ToolPage";
+import { colorContent } from "../../content/tools/color";
 
 function hexToRgb(hex: string) {
   const bigint = parseInt(hex.slice(1), 16);
@@ -122,44 +122,7 @@ export default function ColorConverter() {
             Quickly convert between <strong>HEX</strong>, <strong>RGB</strong>, and <strong>HSL</strong> color formats.
           </>
         }
-        docs={
-          <>
-            <h2>How to Use the Color Converter</h2>
-          <ol>
-            <li>Click the color swatch or type a HEX color value directly into the input field.</li>
-            <li>The tool instantly shows the equivalent <strong>HEX</strong>, <strong>RGB</strong>, and <strong>HSL</strong> values.</li>
-            <li>Click the <strong>Copy</strong> icon next to any format to copy that value to your clipboard.</li>
-          </ol>
-          <h2>Color Format Comparison</h2>
-          <ul>
-            <li>
-              <strong>HEX</strong> — A 6-digit hexadecimal representation used widely in HTML and CSS.
-              Example: <code>#3b82f6</code>
-            </li>
-            <li>
-              <strong>RGB</strong> — Specifies red, green, and blue channel intensities from 0 to 255.
-              Example: <code>rgb(59, 130, 246)</code>
-            </li>
-            <li>
-              <strong>HSL</strong> — Hue (0–360°), Saturation (0–100%), and Lightness (0–100%). More
-              intuitive for designers when adjusting shades and tints.
-              Example: <code>hsl(217, 91%, 60%)</code>
-            </li>
-          </ul>
-          <h2>When to Use Each Format</h2>
-          <ul>
-            <li>Use <strong>HEX</strong> for static design assets and when copy-pasting between design tools and code.</li>
-            <li>Use <strong>RGB</strong> when you need to manipulate color channels programmatically or apply opacity with <code>rgba()</code>.</li>
-            <li>Use <strong>HSL</strong> when building color palettes or theming systems — it's easier to create lighter/darker variants by adjusting lightness.</li>
-          </ul>
-          <h2>Related Tools</h2>
-          <ul>
-            <li><Link to="/workspace/svg-optimizer">SVG Optimizer</Link></li>
-            <li><Link to="/workspace/json-formatter">JSON Formatter</Link></li>
-            <li><Link to="/workspace/base64-tool">Base64 Encoder / Decoder</Link></li>
-          </ul>
-          </>
-        }
+        content={colorContent}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Panel title="Color">
