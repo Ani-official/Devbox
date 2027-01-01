@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "@/lib/helmet";
+import { ChevronRight } from "lucide-react";
+import AdSlot from "./AdSlot";
 import PageMeta from "./PageMeta";
+import FaqList from "./FaqList";
+import type { Faq } from "./FaqList";
 
-export type Faq = { q: string; a: string };
+export type { Faq };
 type RelLink = { label: string; to: string };
 
 type GuideLayoutProps = {
@@ -62,7 +66,7 @@ export default function GuideLayout({
       : null;
 
   return (
-    <article className="mx-auto max-w-3xl px-1 py-6 text-gray-700 dark:text-gray-300">
+    <article className="mx-auto max-w-[45.2em]">
       <PageMeta title={`${title} | DevBox`} description={description} canonicalPath={canonicalPath} />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
@@ -70,98 +74,76 @@ export default function GuideLayout({
       </Helmet>
 
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-500 dark:text-gray-400">
-        <ol className="flex flex-wrap items-center gap-1">
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+        <ol className="flex flex-wrap items-center gap-1.5">
           <li>
-            <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400">
+            <Link to="/" className="transition-colors hover:text-foreground">
               Home
             </Link>
           </li>
-          <li aria-hidden="true">/</li>
+          <li aria-hidden="true">
+            <ChevronRight className="size-3.5" />
+          </li>
           <li>
-            <Link to="/guides" className="hover:text-blue-600 dark:hover:text-blue-400">
+            <Link to="/guides" className="transition-colors hover:text-foreground">
               Guides
             </Link>
           </li>
-          <li aria-hidden="true">/</li>
-          <li className="text-gray-700 dark:text-gray-300" aria-current="page">
+          <li className="sr-only" aria-current="page">
             {title}
           </li>
         </ol>
       </nav>
 
-      <header className="mb-8 border-b border-gray-200 pb-6 dark:border-gray-800">
-        <h1 className="text-3xl font-bold leading-tight text-gray-900 dark:text-white md:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">{description}</p>
-        <p className="mt-4 text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">
+      <header className="mb-10 border-b pb-8">
+        <h1 className="text-3xl leading-[1.15] font-semibold tracking-[-0.025em] md:text-4xl">{title}</h1>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{description}</p>
+        <p className="mt-5 text-sm text-muted-foreground">
           Updated {updated}
           {readingTime ? ` · ${readingTime}` : ""}
         </p>
       </header>
 
-      {/* Body — guide prose. Uses the `guide-prose` class for consistent spacing. */}
-      <div className="guide-prose space-y-5 leading-relaxed">{children}</div>
+      {/* Body: typography comes from `prose-doc` in index.css. */}
+      <div className="prose-doc">{children}</div>
 
-      {/* FAQ */}
+      <AdSlot placement="guide" className="mt-14" />
+
       {faqs.length > 0 && (
-        <section className="mt-12" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="text-2xl font-bold text-gray-900 dark:text-white">
+        <section className="mt-14" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" className="mb-4 text-[1.375rem] font-semibold tracking-tight">
             Frequently asked questions
           </h2>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
-            {faqs.map((f, i) => (
-              <details
-                key={f.q}
-                className={`group px-5 py-4 open:bg-gray-50 dark:open:bg-gray-900/40 ${
-                  i === 0 ? "" : "border-t border-gray-200 dark:border-gray-800"
-                }`}
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-semibold text-gray-900 dark:text-white">
-                  {f.q}
-                  <span className="text-gray-400 transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-3 text-gray-600 dark:text-gray-400">{f.a}</p>
-              </details>
-            ))}
-          </div>
+          <FaqList items={faqs} />
         </section>
       )}
 
-      {/* Related */}
       {(relatedTools.length > 0 || relatedGuides.length > 0) && (
-        <section className="mt-12 grid gap-6 border-t border-gray-200 pt-8 dark:border-gray-800 sm:grid-cols-2">
-          {relatedTools.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Try the tools</h2>
-              <ul className="mt-3 space-y-2">
-                {relatedTools.map((t) => (
-                  <li key={t.to}>
-                    <Link to={t.to} className="text-blue-600 hover:underline dark:text-blue-400">
-                      {t.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {relatedGuides.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Related guides</h2>
-              <ul className="mt-3 space-y-2">
-                {relatedGuides.map((g) => (
-                  <li key={g.to}>
-                    <Link to={g.to} className="text-blue-600 hover:underline dark:text-blue-400">
-                      {g.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+        <section className="mt-14 grid gap-8 sm:grid-cols-2">
+          {relatedTools.length > 0 && <RelatedLinks title="Try the tools" links={relatedTools} />}
+          {relatedGuides.length > 0 && <RelatedLinks title="Related guides" links={relatedGuides} />}
         </section>
       )}
     </article>
+  );
+}
+
+function RelatedLinks({ title, links }: { title: string; links: RelLink[] }) {
+  return (
+    <div>
+      <h2 className="font-semibold">{title}</h2>
+      <ul className="mt-2">
+        {links.map((link) => (
+          <li key={link.to}>
+            <Link
+              to={link.to}
+              className="flex items-center py-1.5 text-[0.9375rem] text-brand underline-offset-4 hover:underline pointer-coarse:min-h-11"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

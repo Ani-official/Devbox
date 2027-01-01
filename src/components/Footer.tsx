@@ -1,53 +1,42 @@
 import { Link } from "react-router-dom";
 import { openConsentSettings } from "../lib/consent";
+import Logo from "./Logo";
+
+const links = [
+  { label: "About", to: "/about" },
+  { label: "Editorial Policy", to: "/editorial-policy" },
+  { label: "Privacy Policy", to: "/privacy-policy" },
+  { label: "Terms", to: "/terms" },
+  { label: "Contact", to: "/contact" },
+];
+
+const linkClass =
+  "inline-flex items-center text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-11";
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-slate-200 bg-white/85 py-6 mt-10 text-sm text-slate-600 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80 dark:text-slate-300">
-      <div className="max-w-6xl mx-auto flex flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-center sm:text-left">
-          <div className="font-semibold text-slate-900 dark:text-white">DevBox</div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Browser-based tools and guides for developers.
+    <footer className="mt-16 border-t text-sm">
+      <div className="container-page flex flex-col gap-6 py-8 md:flex-row md:items-center md:justify-between">
+        <div>
+          <div className="flex items-center gap-2 font-semibold">
+            <Logo className="h-4.5 w-auto text-brand" />
+            DevBox
+          </div>
+          <p className="mt-1.5 text-[0.8125rem] text-muted-foreground">
+            Browser-based tools and guides for developers. © {new Date().getFullYear()}
           </p>
         </div>
 
-        <span className="text-center text-xs text-slate-500 dark:text-slate-400">
-          © {new Date().getFullYear()} DevBox. All rights reserved.
-        </span>
-
-        <ul className="flex flex-wrap justify-center gap-4 sm:justify-end">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 pointer-coarse:gap-y-0">
+          {links.map((link) => (
+            <li key={link.to}>
+              <Link to={link.to} className={linkClass}>
+                {link.label}
+              </Link>
+            </li>
+          ))}
           <li>
-            <Link to="/about" className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
-              About
-            </Link>
-          </li>
-          <li>
-            <Link to="/editorial-policy" className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
-              Editorial Policy
-            </Link>
-          </li>
-          <li>
-            <Link to="/privacy-policy" className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
-              Privacy Policy
-            </Link>
-          </li>
-          <li>
-            <Link to="/terms" className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
-              Terms
-            </Link>
-          </li>
-          <li>
-            <Link to="/contact" className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
-              Contact
-            </Link>
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={openConsentSettings}
-              className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
-            >
+            <button type="button" onClick={openConsentSettings} className={linkClass}>
               Cookie preferences
             </button>
           </li>

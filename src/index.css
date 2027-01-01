@@ -1,11 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
+@import "./fonts.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -32,230 +27,231 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-primary-hover: var(--primary-hover);
+  --color-brand: var(--brand);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-success: var(--success);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-code-key: var(--code-key);
+  --color-code-string: var(--code-string);
+  --color-code-number: var(--code-number);
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/*
+ * Theme tokens. Every colour in the app comes from here; components should use
+ * the semantic utilities (bg-card, text-muted-foreground, text-brand, ...) and
+ * never raw palette classes. `primary` is for fills, `brand` for text and icons.
+ * The --card and --code-* values are mirrored in Editor.tsx (Monaco needs hex).
+ */
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #fafafb;
+  --foreground: #14161c;
+  --card: #ffffff;
+  --card-foreground: #14161c;
+  --popover: #ffffff;
+  --popover-foreground: #14161c;
+  --primary: #2347c5;
+  --primary-hover: #1b3aa8;
+  --primary-foreground: #ffffff;
+  --brand: #2347c5;
+  --brand-subtle: #edf1fd;
+  --secondary: #f0f1f4;
+  --secondary-foreground: #14161c;
+  --muted: #f0f1f4;
+  --muted-foreground: #5b6170;
+  --accent: #eceef2;
+  --accent-foreground: #14161c;
+  --destructive: #be2a1e;
+  --success: #17733a;
+  --border: #e3e5ea;
+  --input: #c8ccd6;
+  --ring: #3b63e6;
+  --highlight: #fde08a;
+  --highlight-foreground: #2b2204;
+  --code-key: #2347c5;
+  --code-string: #17733a;
+  --code-number: #a04a08;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: #0c0e13;
+  --foreground: #e8eaf0;
+  --card: #13161d;
+  --card-foreground: #e8eaf0;
+  --popover: #181c25;
+  --popover-foreground: #e8eaf0;
+  --primary: #4068e8;
+  --primary-hover: #3459d1;
+  --primary-foreground: #ffffff;
+  --brand: #8fadff;
+  --brand-subtle: #1a2340;
+  --secondary: #1c202a;
+  --secondary-foreground: #e8eaf0;
+  --muted: #1c202a;
+  --muted-foreground: #9aa1b2;
+  --accent: #222733;
+  --accent-foreground: #e8eaf0;
+  --destructive: #ff8f85;
+  --success: #6bd398;
+  --border: #242935;
+  --input: #3a4254;
+  --ring: #7c9cff;
+  --highlight: #6b5310;
+  --highlight-foreground: #fff3cc;
+  --code-key: #8fadff;
+  --code-string: #6bd398;
+  --code-number: #f0b072;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Short and long pages keep the same width, so navigating never nudges the layout. */
+    scrollbar-gutter: stable;
+  }
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-image:
-      radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 35%),
-      radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 30%),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 1));
-    background-attachment: fixed;
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-wrap: break-word;
   }
-
-  .dark body {
-    background-image:
-      radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 30%),
-      radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 28%),
-      radial-gradient(circle at bottom center, rgba(168, 85, 247, 0.08), transparent 28%),
-      linear-gradient(to bottom, rgba(2, 6, 23, 0.98), rgba(15, 23, 42, 1));
+  h1, h2, h3 {
+    text-wrap: balance;
   }
-
+  p, li {
+    text-wrap: pretty;
+  }
+  a, button, summary, [role="button"] {
+    touch-action: manipulation;
+  }
+  button:not(:disabled), summary {
+    cursor: pointer;
+  }
+  button {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :where(a, button, summary):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
   ::selection {
-    background: rgba(59, 130, 246, 0.2);
+    background: color-mix(in srgb, var(--ring) 28%, transparent);
   }
 }
 
-/* index.css (add at bottom) */
+@layer components {
+  /* Shared page gutter: header, footer and every route line up on this. */
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
+  }
 
-/* slow gradient movement for blobs */
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-.animate-gradient-slow {
-  background-size: 200% 200%;
-  animation: gradientMove 8s linear infinite;
+  .text-link {
+    @apply text-brand underline decoration-brand/35 underline-offset-4 transition-colors hover:decoration-brand;
+  }
+
+  /* Long-form typography for guides, tool docs and the policy pages. */
+  .prose-doc {
+    max-width: 45.2em;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--foreground) 84%, var(--background));
+  }
+  .prose-doc :where(h1) {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    margin-bottom: 1.25rem;
+  }
+  .prose-doc :where(h2) {
+    font-size: 1.375rem;
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin: 2.5rem 0 0.75rem;
+    color: var(--foreground);
+    scroll-margin-top: 5rem;
+  }
+  .prose-doc :where(h3) {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin: 1.75rem 0 0.5rem;
+    color: var(--foreground);
+  }
+  .prose-doc :where(p, ul, ol) { margin: 0.875rem 0; }
+  .prose-doc :where(ul, ol) { padding-left: 1.35rem; }
+  .prose-doc :where(ul) { list-style: disc; }
+  .prose-doc :where(ol) { list-style: decimal; }
+  .prose-doc :where(li) { margin: 0.4rem 0; }
+  .prose-doc :where(li)::marker { color: var(--muted-foreground); }
+  .prose-doc :where(a) { @apply text-brand underline decoration-brand/35 underline-offset-4 transition-colors hover:decoration-brand; }
+  .prose-doc :where(strong) { color: var(--foreground); font-weight: 600; }
+  .prose-doc :where(code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--muted);
+    padding: 0.12rem 0.35rem;
+    border-radius: 0.3rem;
+    overflow-wrap: anywhere;
+  }
+  .prose-doc :where(pre) {
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    font-size: 0.8125rem;
+    line-height: 1.65;
+  }
+  .prose-doc :where(pre code) {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+  .prose-doc :where(blockquote) {
+    background: var(--brand-subtle);
+    border-radius: var(--radius);
+    padding: 0.25rem 1.15rem;
+    margin: 1.25rem 0;
+    color: var(--foreground);
+  }
+  .prose-doc :where(table) {
+    display: block;
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.875rem;
+    overflow-x: auto;
+  }
+  .prose-doc :where(th, td) {
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1.25rem 0.6rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-doc :where(th) { font-weight: 600; color: var(--foreground); }
+  .prose-doc > :first-child { margin-top: 0; }
 }
 
-/* typing cursor */
-.typing-cursor::after {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 1em;
-  margin-left: 6px;
-  background: currentColor;
-  animation: blink 1s steps(2, start) infinite;
-  vertical-align: middle;
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, opacity !important;
+  }
 }
-@keyframes blink {
-  to { visibility: hidden; }
-}
-
-/* small highlight for regex matches */
-.highlight-match {
-  background: rgba(250, 223, 153, 0.95);
-  color: #111;
-  padding: 0 6px;
-  border-radius: 6px;
-}
-
-/* ---- Guide article typography (semantic HTML, no per-element utilities) ---- */
-.guide-prose h2 {
-  font-size: 1.5rem;
-  line-height: 1.3;
-  font-weight: 700;
-  margin-top: 2.25rem;
-  margin-bottom: 0.75rem;
-  color: #0f172a;
-  scroll-margin-top: 5rem;
-}
-.dark .guide-prose h2 { color: #f1f5f9; }
-.guide-prose h3 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-top: 1.75rem;
-  margin-bottom: 0.5rem;
-  color: #0f172a;
-}
-.dark .guide-prose h3 { color: #e2e8f0; }
-.guide-prose p { margin: 0.85rem 0; }
-.guide-prose ul,
-.guide-prose ol { margin: 0.85rem 0; padding-left: 1.5rem; }
-.guide-prose ul { list-style: disc; }
-.guide-prose ol { list-style: decimal; }
-.guide-prose li { margin: 0.4rem 0; }
-.guide-prose a { color: #2563eb; text-decoration: underline; }
-.dark .guide-prose a { color: #60a5fa; }
-.guide-prose strong { color: #0f172a; font-weight: 600; }
-.dark .guide-prose strong { color: #f1f5f9; }
-.guide-prose code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
-  background: rgba(148, 163, 184, 0.18);
-  padding: 0.1rem 0.35rem;
-  border-radius: 0.3rem;
-}
-.guide-prose pre {
-  background: #0f172a;
-  color: #e2e8f0;
-  padding: 1rem 1.15rem;
-  border-radius: 0.75rem;
-  overflow-x: auto;
-  margin: 1.1rem 0;
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-.guide-prose pre code {
-  background: none;
-  padding: 0;
-  font-size: inherit;
-  color: inherit;
-}
-.guide-prose blockquote {
-  border-left: 3px solid #3b82f6;
-  padding: 0.25rem 0 0.25rem 1rem;
-  margin: 1.1rem 0;
-  color: #475569;
-  font-style: italic;
-}
-.dark .guide-prose blockquote { color: #94a3b8; }
-.guide-prose table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1.1rem 0;
-  font-size: 0.9rem;
-  display: block;
-  overflow-x: auto;
-}
-.guide-prose th,
-.guide-prose td {
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-}
-.guide-prose th { background: rgba(148, 163, 184, 0.14); font-weight: 600; }
-
-
-
-
