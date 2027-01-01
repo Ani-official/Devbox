@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "@/lib/helmet";
 import { ChevronRight } from "lucide-react";
+import AdSlot from "./AdSlot";
 import PageMeta from "./PageMeta";
 import FaqList from "./FaqList";
 import type { Faq } from "./FaqList";
@@ -105,6 +106,8 @@ export default function GuideLayout({
 
       {/* Body: typography comes from `prose-doc` in index.css. */}
       <div className="prose-doc">{children}</div>
+
+      <AdSlot placement="guide" className="mt-14" />
 
       {faqs.length > 0 && (
         <section className="mt-14" aria-labelledby="faq-heading">

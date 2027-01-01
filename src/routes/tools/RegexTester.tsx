@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,14 +9,15 @@ import ToolPage from "../../components/ToolPage";
 import { ShareButton } from "../../components/CopyButton";
 import MatchText from "../../components/MatchText";
 import Panel from "../../components/Panel";
-import { findMatches } from "../../lib/regex";
+import { MAX_HIGHLIGHTS } from "../../lib/regex";
+import { useRegexMatches } from "../../lib/useRegexMatches";
 import { shareUrl, useToolState } from "../../lib/useToolState";
 
 export default function RegexTester() {
   const [pattern, setPattern] = useToolState("regex-pattern", "", "pattern");
   const [flags, setFlags] = useToolState("regex-flags", "g", "flags");
   const [text, setText] = useToolState("regex-text", "", "text");
-  const { ranges, count, error } = useMemo(() => findMatches(pattern, flags, text), [pattern, flags, text]);
+  const { ranges, count, error, text: matchedText } = useRegexMatches(pattern, flags, text);
 
   const getUrl = () => shareUrl({ pattern, flags, text });
 
@@ -189,12 +189,13 @@ export default function RegexTester() {
               actions={
                 <span className="pr-2.5 text-[0.8125rem] text-muted-foreground tabular-nums" role="status">
                   {count.toLocaleString("en-US")} {count === 1 ? "match" : "matches"}
+                  {ranges.length === MAX_HIGHLIGHTS && count > MAX_HIGHLIGHTS && ` (first ${MAX_HIGHLIGHTS.toLocaleString("en-US")} shown)`}
                 </span>
               }
             >
               <div className="h-64 overflow-auto p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
-                {text ? (
-                  <MatchText text={text} ranges={ranges} />
+                {matchedText ? (
+                  <MatchText text={matchedText} ranges={ranges} />
                 ) : (
                   <span className="text-muted-foreground">Matches are highlighted here</span>
                 )}

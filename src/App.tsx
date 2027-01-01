@@ -1,9 +1,14 @@
+import { useEffect } from "react";
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ConsentBanner from "./components/ConsentBanner";
+import { replayEarlyInput } from "./lib/earlyInput";
 
 function App() {
+  // Runs after the pages' own effects, so typed text wins over a saved value.
+  useEffect(replayEarlyInput, []);
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a

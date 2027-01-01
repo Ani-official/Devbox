@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { findMatches } from "@/lib/regex";
+import { formatJson } from "@/lib/json";
+import { useRegexMatches } from "@/lib/useRegexMatches";
 import MatchText from "./MatchText";
 import Segmented from "./Segmented";
 
@@ -89,7 +90,8 @@ function JsonDemo() {
   const [input, setInput] = useState(MESSY_JSON);
   const { output, error } = useMemo(() => {
     try {
-      return { output: JSON.stringify(JSON.parse(input), null, 2), error: null };
+      JSON.parse(input);
+      return { output: formatJson(input), error: null };
     } catch (error: unknown) {
       return { output: "", error: error instanceof Error ? error.message : "Invalid JSON" };
     }
@@ -117,7 +119,7 @@ function JsonDemo() {
 
 function RegexDemo() {
   const [pattern, setPattern] = useState("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
-  const { ranges, count, error } = useMemo(() => findMatches(pattern, "g", REGEX_SAMPLE), [pattern]);
+  const { ranges, count, error } = useRegexMatches(pattern, "g", REGEX_SAMPLE);
 
   return (
     <>

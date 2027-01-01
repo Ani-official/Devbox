@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import AdSlot from "./AdSlot";
 
 /** Shared skeleton for every tool: heading and actions, work area, then docs. */
 export default function ToolPage({
@@ -24,6 +25,7 @@ export default function ToolPage({
         {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
       </header>
       {children}
+      <AdSlot placement="tool" className="mt-14" />
       <div className="prose-doc mt-14 border-t pt-10">{docs}</div>
     </>
   );

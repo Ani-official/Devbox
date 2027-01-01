@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Download } from "lucide-react";
 import CodeEditor from "../../components/Editor";
 import { CopyButton, ShareButton } from "../../components/CopyButton";
+import { useOptimizedSvg } from "../../lib/svg";
 import { useToolState } from "../../lib/useToolState";
 import Panel from "../../components/Panel";
 import Segmented from "../../components/Segmented";
@@ -10,24 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Helmet } from "@/lib/helmet";
 import PageMeta from "../../components/PageMeta";
 import ToolPage from "../../components/ToolPage";
-
-function optimizeSvgMarkup(svg: string) {
-  const trimmed = svg.trim();
-  if (!trimmed) return "";
-
-  const output = trimmed
-    .replace(/<\?xml[\s\S]*?\?>/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<metadata[\s\S]*?<\/metadata>/gi, "")
-    .replace(/<title[\s\S]*?<\/title>/gi, "")
-    .replace(/<desc[\s\S]*?<\/desc>/gi, "")
-    .replace(/>\s+</g, "><")
-    .replace(/\s{2,}/g, " ")
-    .replace(/\s*=\s*/g, "=")
-    .trim();
-
-  return output;
-}
 
 const EXAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <!-- Exported from a design tool -->
@@ -57,16 +40,17 @@ export default function SvgOptimizer() {
     "",
     "data"
   );
-  const [optimizedSvg, setOptimizedSvg] = useState("");
+  const { svg, error, pending } = useOptimizedSvg(svgInput);
+  // Hand edits to the result last until the optimizer produces a new one.
+  const [edit, setEdit] = useState<{ of: string; value: string } | null>(null);
+  const optimizedSvg = edit?.of === svg ? edit.value : svg;
   const [activeTab, setActiveTab] = useState<"code" | "preview">("preview");
   const [failedPreview, setFailedPreview] = useState("");
-
-  // Optimize SVG whenever input changes
-  useEffect(() => setOptimizedSvg(optimizeSvgMarkup(svgInput)), [svgInput]);
 
   const before = byteSize(svgInput);
   const after = byteSize(optimizedSvg);
   const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;
+  const summary = <Summary after={after} saved={saved} error={error} pending={pending} />;
 
   const handleDownload = () => {
     const blob = new Blob([optimizedSvg], { type: "image/svg+xml" });
@@ -138,7 +122,7 @@ export default function SvgOptimizer() {
 
       <ToolPage
         title="SVG Optimizer"
-        description="Paste your SVG markup to remove bloat and minify it without losing visual quality."
+        description="Paste your SVG markup to remove bloat and minify it without changing how it looks."
         actions={
           <>
             <Button variant="ghost" onClick={() => setSvgInput(EXAMPLE)}>
@@ -155,7 +139,7 @@ export default function SvgOptimizer() {
             <h2>How to Use the SVG Optimizer</h2>
           <ol>
             <li>Paste your SVG markup into the input editor.</li>
-            <li>Metadata, comments, and extra whitespace are removed as you type.</li>
+            <li>It is optimized as you type, and the size saving is shown under the result.</li>
             <li>Switch between <strong>Preview</strong> and <strong>Code</strong> to review the cleaned SVG.</li>
             <li>Copy the optimized SVG or download it as a file.</li>
             <li>Use <strong>Copy link</strong> to generate a link with your current SVG pre-filled.</li>
@@ -164,16 +148,24 @@ export default function SvgOptimizer() {
           <p>
             SVG files exported from design tools like Figma, Illustrator, or Inkscape often contain significant
             bloat: editor metadata, unused definitions, redundant group wrappers, and verbose attribute formats.
-            Optimization strips this out while preserving the visual output.
+            Optimization strips this out while preserving the visual output. This tool runs{" "}
+            <a href="https://svgo.dev" target="_blank" rel="noreferrer">SVGO</a>, the standard open-source SVG
+            optimizer, in your browser.
           </p>
-          <p>Common optimizations applied:</p>
+          <p>Optimizations applied:</p>
           <ul>
             <li>Removing XML declarations and editor-specific metadata (e.g., <code>{"<sodipodi:...>"}</code>).</li>
+            <li>Removing unused definitions and ids, hidden elements, and empty containers.</li>
             <li>Collapsing redundant <code>{"<g>"}</code> wrapper elements.</li>
             <li>Stripping empty attributes and default values.</li>
             <li>Removing developer comments and whitespace.</li>
-            <li>Shortening numeric precision in path coordinates.</li>
+            <li>Shortening path data and rounding coordinates to three decimal places.</li>
           </ul>
+          <p>
+            Your own <code>{"<title>"}</code> and <code>{"<desc>"}</code> text is kept, because screen readers use it,
+            and icon sprites keep their <code>{"<symbol>"}</code> elements and ids. If other code refers to an id
+            inside a single SVG, check that it is still there.
+          </p>
           <h2>Why Optimize SVGs?</h2>
           <ul>
             <li><strong>Faster page loads</strong> — smaller file sizes mean less data for browsers to download and parse.</li>
@@ -205,11 +197,11 @@ export default function SvgOptimizer() {
               <CodeEditor
                 label="Optimized"
                 value={optimizedSvg}
-                onChange={setOptimizedSvg}
+                onChange={(value) => setEdit({ of: svg, value })}
                 language="xml"
                 placeholder="Optimized markup"
                 actions={<ViewSwitch value={activeTab} onChange={setActiveTab} />}
-                footer={<SizeSummary after={after} saved={saved} />}
+                footer={summary}
               />
             ) : (
               <Panel
@@ -220,7 +212,7 @@ export default function SvgOptimizer() {
                     <CopyButton value={optimizedSvg} label="optimized SVG" />
                   </>
                 }
-                footer={<SizeSummary after={after} saved={saved} />}
+                footer={summary}
               >
                 {/* A mid-grey checkerboard in both themes, so black and white artwork both show. */}
                 <div
@@ -274,7 +266,25 @@ function ViewSwitch({
   );
 }
 
-function SizeSummary({ after, saved }: { after: number; saved: number }) {
+function Summary({
+  after,
+  saved,
+  error,
+  pending,
+}: {
+  after: number;
+  saved: number;
+  error: string | null;
+  pending: boolean;
+}) {
+  if (error) {
+    return (
+      <span role="status" className="text-destructive [overflow-wrap:anywhere]">
+        {error}
+      </span>
+    );
+  }
+  if (pending && !after) return <>Optimizing…</>;
   if (!after) return <>Size savings appear here</>;
   return (
     <span className="tabular-nums">

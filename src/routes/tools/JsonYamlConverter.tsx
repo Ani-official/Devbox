@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import yaml from "js-yaml";
 import CodeEditor from "../../components/Editor";
 import { ShareButton } from "../../components/CopyButton";
+import { jsonToYaml, yamlToJson } from "../../lib/exactNumbers";
 import { shareUrl, useToolState } from "../../lib/useToolState";
 import Segmented from "../../components/Segmented";
 import { Button } from "@/components/ui/button";
@@ -32,11 +32,7 @@ export default function JsonYamlConverter() {
   const handleConvert = () => {
     setError("");
     try {
-      if (mode === "json-to-yaml") {
-        setOutput(yaml.dump(JSON.parse(input)));
-      } else {
-        setOutput(JSON.stringify(yaml.load(input), null, 2));
-      }
+      setOutput(mode === "json-to-yaml" ? jsonToYaml(input) : yamlToJson(input));
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "Invalid input format");
       setOutput("");

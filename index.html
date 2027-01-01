@@ -19,6 +19,19 @@
       } catch (e) {}
     </script>
 
+    <!-- Record typing that happens before the app is ready; src/lib/earlyInput.ts replays it. -->
+    <script>
+      (function () {
+        var fields = new Map();
+        var record = function (event) { fields.set(event.target, event.target.value); };
+        document.addEventListener("input", record, true);
+        window.__earlyInput = {
+          fields: fields,
+          stop: function () { document.removeEventListener("input", record, true); }
+        };
+      })();
+    </script>
+
     <!-- Preconnect for critical external origins -->
     <link rel="preconnect" href="https://unpkg.com" crossorigin />
     <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />

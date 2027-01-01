@@ -8,6 +8,7 @@ import ToolPage from "../../components/ToolPage";
 import { CopyButton } from "../../components/CopyButton";
 import Panel from "../../components/Panel";
 import { decodeBase64 } from "../../lib/base64";
+import { formatJson } from "../../lib/json";
 import { useToolState } from "../../lib/useToolState";
 
 function decodeJWT(token: string) {
@@ -16,7 +17,9 @@ function decodeJWT(token: string) {
     if (parts.length !== 3) throw new Error("Invalid JWT format");
 
     const decode = (str: string) => {
-      return JSON.parse(decodeBase64(str));
+      const json = decodeBase64(str);
+      JSON.parse(json); // throws if this part is not JSON
+      return formatJson(json);
     };
 
     const header = decode(parts[0]);
@@ -43,8 +46,8 @@ export default function JwtDecoder() {
   const valid = result && !result.error;
 
   const sections = [
-    { title: "Header", height: "h-32", text: valid ? JSON.stringify(result.header, null, 2) : "" },
-    { title: "Payload", height: "h-64", text: valid ? JSON.stringify(result.payload, null, 2) : "" },
+    { title: "Header", height: "h-32", text: valid ? (result.header ?? "") : "" },
+    { title: "Payload", height: "h-64", text: valid ? (result.payload ?? "") : "" },
     { title: "Signature", height: "h-20", text: valid ? (result.signature ?? "") : "" },
   ];
 
